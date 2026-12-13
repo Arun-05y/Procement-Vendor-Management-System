@@ -6,6 +6,7 @@ import com.procurea.procurementsystem.entity.Payment;
 import com.procurea.procurementsystem.entity.PurchaseOrder;
 import com.procurea.procurementsystem.entity.Vendor;
 
+import java.awt.Color;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.io.PrintWriter;
@@ -37,14 +38,18 @@ public class ReportExporter {
 
     public static void exportPOsToCSV(List<PurchaseOrder> pos, Writer writer) throws IOException {
         PrintWriter pw = new PrintWriter(writer);
-        pw.println("PO Number,Vendor,Total Amount,Status,Issued Date,Expected Delivery");
+        pw.println("PO Number,Vendor,Total Amount,Status,Order Date,Expected Delivery");
         for (PurchaseOrder po : pos) {
+            String vendorName = po.getVendor() != null ? po.getVendor().getCompanyName()
+                    : (po.getQuotation() != null && po.getQuotation().getVendor() != null ? po.getQuotation().getVendor().getCompanyName() : "N/A");
+            double amount = po.getGrandTotal() != null ? po.getGrandTotal()
+                    : (po.getQuotation() != null && po.getQuotation().getTotalAmount() != null ? po.getQuotation().getTotalAmount() : 0.0);
             pw.printf("\"%s\",\"%s\",%.2f,\"%s\",\"%s\",\"%s\"\n",
                     po.getPoNumber(),
-                    po.getQuotation().getVendor().getCompanyName().replace("\"", "\"\""),
-                    po.getQuotation().getTotalAmount(),
+                    vendorName.replace("\"", "\"\""),
+                    amount,
                     po.getStatus().name(),
-                    po.getIssuedDate(),
+                    po.getOrderDate() == null ? "" : po.getOrderDate(),
                     po.getExpectedDeliveryDate() == null ? "" : po.getExpectedDeliveryDate()
             );
         }
@@ -134,11 +139,15 @@ public class ReportExporter {
             addCell(table, "Issued Date", true);
 
             for (PurchaseOrder po : pos) {
+                String vendorName = po.getVendor() != null ? po.getVendor().getCompanyName()
+                        : (po.getQuotation() != null && po.getQuotation().getVendor() != null ? po.getQuotation().getVendor().getCompanyName() : "N/A");
+                double amount = po.getGrandTotal() != null ? po.getGrandTotal()
+                        : (po.getQuotation() != null && po.getQuotation().getTotalAmount() != null ? po.getQuotation().getTotalAmount() : 0.0);
                 addCell(table, po.getPoNumber(), false);
-                addCell(table, po.getQuotation().getVendor().getCompanyName(), false);
-                addCell(table, String.format("₹%,.2f", po.getQuotation().getTotalAmount()), false);
+                addCell(table, vendorName, false);
+                addCell(table, String.format("₹%,.2f", amount), false);
                 addCell(table, po.getStatus().name(), false);
-                addCell(table, po.getIssuedDate().toString().substring(0, 10), false);
+                addCell(table, po.getOrderDate() != null ? po.getOrderDate().toString().substring(0, 10) : "", false);
             }
 
             document.add(table);

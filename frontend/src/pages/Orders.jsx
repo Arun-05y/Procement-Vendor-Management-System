@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import api from '../services/api';
+import { useAuth } from '../context/AuthContext';
 import { ShoppingBag, Printer, ExternalLink } from 'lucide-react';
 
 const Orders = () => {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
+  const { user } = useAuth();
 
   useEffect(() => {
     fetchOrders();
@@ -12,8 +14,13 @@ const Orders = () => {
 
   const fetchOrders = async () => {
     try {
-      const response = await api.get('/purchase-orders');
-      setOrders(response.data);
+      const endpoint = user?.roles?.includes('ROLE_VENDOR') && !user?.roles?.includes('ROLE_ADMIN') && !user?.roles?.includes('ROLE_PROCUREMENT_MANAGER')
+        ? '/purchase-orders/vendor'
+        : '/purchase-orders';
+      const response = await api.get(endpoint);
+      const payload = response.data?.data ?? response.data;
+      const list = Array.isArray(payload) ? payload : (payload?.content || []);
+      setOrders(list);
     } catch (err) {
       console.warn('Backend API connection failed, using local mock Purchase Orders.');
       setOrders([
@@ -50,9 +57,9 @@ const Orders = () => {
             {orders.map(order => (
               <tr key={order.id} style={{ borderBottom: '1px solid var(--glass-border)' }}>
                 <td style={{ padding: '15px 20px', fontWeight: 'bold' }}>{order.poNumber}</td>
-                <td style={{ padding: '15px 20px' }}>{order.quotation?.vendor?.companyName || 'N/A'}</td>
-                <td style={{ padding: '15px 20px' }}>{order.issuedDate ? new Date(order.issuedDate).toLocaleDateString() : 'N/A'}</td>
-                <td style={{ padding: '15px 20px' }}>${order.quotation?.totalAmount?.toLocaleString() || 0}</td>
+                <td style={{ padding: '15px 20px' }}>{order.vendorCompanyName || order.quotation?.vendor?.companyName || 'N/A'}</td>
+                <td style={{ padding: '15px 20px' }}>{(order.orderDate || order.issuedDate) ? new Date(order.orderDate || order.issuedDate).toLocaleDateString() : 'N/A'}</td>
+                <td style={{ padding: '15px 20px' }}>${(order.grandTotal ?? order.quotation?.totalAmount ?? 0).toLocaleString()}</td>
                 <td style={{ padding: '15px 20px' }}>
                   <span style={{ 
                     padding: '4px 10px', borderRadius: '12px', fontSize: '0.75rem',

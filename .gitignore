@@ -7,6 +7,11 @@
 **/dist/
 .eslintcache
 
+# Logs & Local DB
+*.log
+backend/data/
+.env
+
 # IDE / OS files
 .idea/
 .vscode/

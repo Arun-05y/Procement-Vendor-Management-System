@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -53,6 +54,7 @@ public class DataInitializer implements CommandLineRunner {
     private PasswordEncoder encoder;
 
     @Override
+    @Transactional
     public void run(String... args) throws Exception {
         // 1. Seed Roles
         for (Role.ERole roleEnum : Role.ERole.values()) {
@@ -161,7 +163,6 @@ public class DataInitializer implements CommandLineRunner {
             del1.setTrackingNumber("TRK-BLR-8921");
             del1.setCarrier("BlueDart Express");
             del1.setStatus(Delivery.DeliveryStatus.IN_TRANSIT);
-            del1.setExpectedDeliveryDate(LocalDateTime.now().plusDays(5));
             del1.setNotes("Dispatched from Bengaluru warehouse on route to campus.");
             deliveryRepository.save(del1);
 

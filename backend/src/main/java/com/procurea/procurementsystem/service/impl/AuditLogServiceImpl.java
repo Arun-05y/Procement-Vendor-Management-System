@@ -35,6 +35,7 @@ public class AuditLogServiceImpl implements AuditLogService {
         Page<AuditLog> logs = auditLogRepository.searchLogs(
                 username == null || username.isEmpty() ? null : username,
                 action == null || action.isEmpty() ? null : action,
+                null,
                 entityName == null || entityName.isEmpty() ? null : entityName,
                 pageable
         );
@@ -46,8 +47,10 @@ public class AuditLogServiceImpl implements AuditLogService {
                 log.getId(),
                 log.getUsername(),
                 log.getAction(),
+                log.getModule(),
                 log.getEntityName(),
                 log.getEntityId(),
+                log.getDescription(),
                 log.getTimestamp(),
                 log.getIpAddress(),
                 log.getOldValue(),

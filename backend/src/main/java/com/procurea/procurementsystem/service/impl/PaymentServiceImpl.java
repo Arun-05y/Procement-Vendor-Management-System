@@ -3,6 +3,7 @@ package com.procurea.procurementsystem.service.impl;
 import com.procurea.procurementsystem.dto.PaymentDto;
 import com.procurea.procurementsystem.entity.Payment;
 import com.procurea.procurementsystem.entity.PurchaseOrder;
+import com.procurea.procurementsystem.entity.Vendor;
 import com.procurea.procurementsystem.exception.BadRequestException;
 import com.procurea.procurementsystem.exception.ResourceNotFoundException;
 import com.procurea.procurementsystem.repository.PaymentRepository;

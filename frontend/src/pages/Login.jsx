@@ -15,9 +15,14 @@ const Login = () => {
     e.preventDefault();
     try {
       const response = await api.post('/auth/signin', { username, password });
-      login(response.data);
+      const authData = response.data?.data || response.data;
+      login(authData);
       navigate('/dashboard');
     } catch (err) {
+      if (err.response) {
+        setError(err.response.data?.message || 'Invalid username or password');
+        return;
+      }
       console.warn('Backend API connection failed, using local mock login fallback.');
       if (username === 'admin' && password === 'admin123') {
         login({

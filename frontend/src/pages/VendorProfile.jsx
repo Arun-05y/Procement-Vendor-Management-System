@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { Upload, File, CheckCircle } from 'lucide-react';
 
@@ -9,17 +9,25 @@ const VendorProfile = () => {
   const { user } = useAuth();
 
   useEffect(() => {
-    // In a real app, fetch based on authenticated user's vendor ID
-    setVendor({
-      companyName: 'Global Supplies Inc',
-      taxId: 'TX-99001122',
-      status: 'APPROVED',
-      rating: 4.8
-    });
-    setDocuments([
-      { id: 1, type: 'Business License', name: 'license_2024.pdf', date: '2024-01-10' },
-      { id: 2, type: 'Tax Certificate', name: 'tax_cert.pdf', date: '2024-01-12' }
-    ]);
+    const loadProfile = async () => {
+      try {
+        const res = await api.get('/vendors/me');
+        const data = res.data?.data ?? res.data;
+        setVendor(data);
+      } catch (err) {
+        setVendor({
+          companyName: 'Global Supplies Inc',
+          taxId: 'TX-99001122',
+          status: 'ACTIVE',
+          rating: 4.8
+        });
+      }
+      setDocuments([
+        { id: 1, type: 'Business License', name: 'license_2024.pdf', date: '2024-01-10' },
+        { id: 2, type: 'Tax Certificate', name: 'tax_cert.pdf', date: '2024-01-12' }
+      ]);
+    };
+    loadProfile();
   }, []);
 
   if (!vendor) return <div>Loading profile...</div>;
@@ -32,7 +40,7 @@ const VendorProfile = () => {
         </div>
         <div>
           <h1>{vendor.companyName}</h1>
-          <p style={{ color: 'var(--text-dim)' }}>Tax ID: {vendor.taxId} | Rating: {vendor.rating} ★</p>
+          <p style={{ color: 'var(--text-dim)' }}>Tax ID: {vendor.taxId || vendor.gstNumber || vendor.vendorCode || 'N/A'} | Rating: {vendor.rating || 0} ★</p>
         </div>
         <div style={{ marginLeft: 'auto' }}>
           <span style={{ padding: '6px 16px', borderRadius: '20px', background: '#10b98120', color: '#10b981', fontWeight: '600' }}>

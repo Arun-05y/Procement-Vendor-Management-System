@@ -24,12 +24,12 @@ const Sidebar = () => {
   const navItems = [
     { name: 'Dashboard', icon: <LayoutDashboard size={20} />, path: '/dashboard' },
     { name: 'Profile', icon: <Users size={20} />, path: '/profile', roles: ['ROLE_VENDOR'] },
-    { name: 'Vendors', icon: <Users size={20} />, path: '/vendors', roles: ['ROLE_ADMIN', 'ROLE_PROCUREMENT_OFFICER'] },
+    { name: 'Vendors', icon: <Users size={20} />, path: '/vendors', roles: ['ROLE_ADMIN', 'ROLE_PROCUREMENT_MANAGER', 'ROLE_PROCUREMENT_EXECUTIVE'] },
     { name: 'Requests', icon: <FileText size={20} />, path: '/requests' },
     { name: 'RFQ', icon: <Package size={20} />, path: '/rfq' },
     { name: 'Orders', icon: <ShoppingBag size={20} />, path: '/orders' },
     { name: 'Tracking', icon: <Truck size={20} />, path: '/deliveries' },
-    { name: 'Analytics', icon: <BarChart3 size={20} />, path: '/analytics', roles: ['ROLE_ADMIN'] },
+    { name: 'Analytics', icon: <BarChart3 size={20} />, path: '/analytics', roles: ['ROLE_ADMIN', 'ROLE_PROCUREMENT_MANAGER'] },
   ];
 
   const filteredNav = navItems.filter(item => 
@@ -73,7 +73,7 @@ const Sidebar = () => {
       }}>
         <div style={{ overflow: 'hidden' }}>
           <p style={{ fontSize: '0.9rem', fontWeight: '600' }}>{user?.username}</p>
-          <p style={{ fontSize: '0.75rem', color: 'var(--text-dim)' }}>{user?.roles[0]?.replace('ROLE_', '')}</p>
+          <p style={{ fontSize: '0.75rem', color: 'var(--text-dim)' }}>{user?.roles?.[0]?.replace('ROLE_', '')}</p>
         </div>
         <button onClick={handleLogout} style={{ 
           background: 'none', border: 'none', color: 'var(--text-dim)', cursor: 'pointer' 

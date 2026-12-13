@@ -3,11 +3,14 @@ package com.procurea.procurementsystem.service.impl;
 import com.procurea.procurementsystem.dto.DeliveryDto;
 import com.procurea.procurementsystem.entity.Delivery;
 import com.procurea.procurementsystem.entity.PurchaseOrder;
+import com.procurea.procurementsystem.entity.Quotation;
+import com.procurea.procurementsystem.entity.User;
 import com.procurea.procurementsystem.entity.Vendor;
 import com.procurea.procurementsystem.exception.BadRequestException;
 import com.procurea.procurementsystem.exception.ResourceNotFoundException;
 import com.procurea.procurementsystem.repository.DeliveryRepository;
 import com.procurea.procurementsystem.repository.PurchaseOrderRepository;
+import com.procurea.procurementsystem.repository.QuotationRepository;
 import com.procurea.procurementsystem.repository.VendorRepository;
 import com.procurea.procurementsystem.service.AuditLogService;
 import com.procurea.procurementsystem.service.DeliveryService;
@@ -64,9 +67,9 @@ public class DeliveryServiceImpl implements DeliveryService {
         delivery.setNotes(notes);
         delivery.setStatus(Delivery.DeliveryStatus.IN_TRANSIT);
 
-        // Update PO status to ISSUED if not already
-        if (po.getStatus() == PurchaseOrder.POStatus.ACKNOWLEDGED || po.getStatus() == PurchaseOrder.POStatus.CREATED) {
-            po.setStatus(PurchaseOrder.POStatus.ISSUED);
+        // Update PO status to ORDERED if not already
+        if (po.getStatus() == PurchaseOrder.POStatus.PENDING || po.getStatus() == PurchaseOrder.POStatus.APPROVED || po.getStatus() == PurchaseOrder.POStatus.DRAFT) {
+            po.setStatus(PurchaseOrder.POStatus.ORDERED);
             poRepository.save(po);
         }
 

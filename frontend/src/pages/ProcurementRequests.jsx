@@ -15,10 +15,13 @@ const ProcurementRequests = () => {
 
   const fetchRequests = async () => {
     try {
-      const response = await api.get('/procurement/requests', {
-        headers: { Authorization: `Bearer ${user.token}` }
-      });
-      setRequests(response.data);
+      const endpoint = user?.roles?.includes('ROLE_EMPLOYEE') && !user?.roles?.includes('ROLE_ADMIN') && !user?.roles?.includes('ROLE_PROCUREMENT_MANAGER')
+        ? '/purchase-requests/my'
+        : '/purchase-requests';
+      const response = await api.get(endpoint);
+      const payload = response.data?.data ?? response.data;
+      const list = Array.isArray(payload) ? payload : (payload?.content || []);
+      setRequests(list);
     } catch (err) {
       console.warn('Backend API connection failed, using local mock Procurement Requests.');
       setRequests([
@@ -32,9 +35,7 @@ const ProcurementRequests = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      await api.post('/procurement/requests', newRequest, {
-        headers: { Authorization: `Bearer ${user.token}` }
-      });
+      await api.post('/purchase-requests', newRequest);
       setShowModal(false);
       fetchRequests();
     } catch (err) {

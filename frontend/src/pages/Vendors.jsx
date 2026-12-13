@@ -14,16 +14,16 @@ const Vendors = () => {
 
   const fetchVendors = async () => {
     try {
-      const response = await api.get('/vendors', {
-        headers: { Authorization: `Bearer ${user.token}` }
-      });
-      setVendors(response.data);
+      const response = await api.get('/vendors');
+      const payload = response.data?.data ?? response.data;
+      const list = Array.isArray(payload) ? payload : (payload?.content || []);
+      setVendors(list);
     } catch (err) {
       console.warn('Backend API connection failed, using local mock Vendors.');
       setVendors([
-        { id: 1, companyName: 'Global Supplies Inc', website: 'globalsupplies.com', taxId: 'TX-99001122', status: 'APPROVED', rating: 4.8 },
-        { id: 2, companyName: 'Tech Corp', website: 'techcorp.com', taxId: 'TX-88776655', status: 'PENDING', rating: 4.5 },
-        { id: 3, companyName: 'Office World', website: 'officeworld.com', taxId: 'TX-55443322', status: 'REJECTED', rating: 3.9 }
+        { id: 1, companyName: 'Global Supplies Inc', website: 'globalsupplies.com', taxId: 'TX-99001122', status: 'ACTIVE', rating: 4.8 },
+        { id: 2, companyName: 'Tech Corp', website: 'techcorp.com', taxId: 'TX-88776655', status: 'PENDING_APPROVAL', rating: 4.5 },
+        { id: 3, companyName: 'Office World', website: 'officeworld.com', taxId: 'TX-55443322', status: 'SUSPENDED', rating: 3.9 }
       ]);
     } finally {
       setLoading(false);
@@ -32,9 +32,7 @@ const Vendors = () => {
 
   const updateStatus = async (id, status) => {
     try {
-      await api.put(`/vendors/${id}/status?status=${status}`, {}, {
-        headers: { Authorization: `Bearer ${user.token}` }
-      });
+      await api.put(`/vendors/${id}/status?status=${status}`, {});
       fetchVendors();
     } catch (err) {
       console.warn('Backend API connection failed, updating status locally.');
@@ -67,26 +65,26 @@ const Vendors = () => {
               <tr key={vendor.id} style={{ borderBottom: '1px solid var(--glass-border)' }}>
                 <td style={{ padding: '15px 20px' }}>
                   <div style={{ fontWeight: '600' }}>{vendor.companyName}</div>
-                  <div style={{ fontSize: '0.8rem', color: 'var(--text-dim)' }}>{vendor.website}</div>
+                  <div style={{ fontSize: '0.8rem', color: 'var(--text-dim)' }}>{vendor.website || vendor.email}</div>
                 </td>
-                <td style={{ padding: '15px 20px' }}>{vendor.taxId}</td>
+                <td style={{ padding: '15px 20px' }}>{vendor.taxId || vendor.gstNumber || vendor.vendorCode || 'N/A'}</td>
                 <td style={{ padding: '15px 20px' }}>
                   <span style={{ 
                     padding: '4px 10px', borderRadius: '20px', fontSize: '0.8rem',
-                    background: vendor.status === 'APPROVED' ? '#10b98120' : vendor.status === 'PENDING' ? '#f59e0b20' : '#f43f5e20',
-                    color: vendor.status === 'APPROVED' ? '#10b981' : vendor.status === 'PENDING' ? '#f59e0b' : '#f43f5e',
+                    background: (vendor.status === 'APPROVED' || vendor.status === 'ACTIVE') ? '#10b98120' : (vendor.status === 'PENDING' || vendor.status === 'PENDING_APPROVAL') ? '#f59e0b20' : '#f43f5e20',
+                    color: (vendor.status === 'APPROVED' || vendor.status === 'ACTIVE') ? '#10b981' : (vendor.status === 'PENDING' || vendor.status === 'PENDING_APPROVAL') ? '#f59e0b' : '#f43f5e',
                     display: 'flex', alignItems: 'center', gap: '5px', width: 'fit-content'
                    }}>
-                    {vendor.status === 'APPROVED' ? <CheckCircle size={14} /> : vendor.status === 'PENDING' ? <Clock size={14} /> : <XCircle size={14} />}
+                    {(vendor.status === 'APPROVED' || vendor.status === 'ACTIVE') ? <CheckCircle size={14} /> : (vendor.status === 'PENDING' || vendor.status === 'PENDING_APPROVAL') ? <Clock size={14} /> : <XCircle size={14} />}
                     {vendor.status}
                   </span>
                 </td>
                 <td style={{ padding: '15px 20px' }}>{vendor.rating} ★</td>
                 <td style={{ padding: '15px 20px' }}>
-                  {vendor.status === 'PENDING' && (
+                  {(vendor.status === 'PENDING' || vendor.status === 'PENDING_APPROVAL') && (
                     <div style={{ display: 'flex', gap: '10px' }}>
-                      <button onClick={() => updateStatus(vendor.id, 'APPROVED')} className="btn btn-primary" style={{ padding: '6px 12px', fontSize: '0.8rem' }}>Approve</button>
-                      <button onClick={() => updateStatus(vendor.id, 'REJECTED')} className="btn btn-outline" style={{ padding: '6px 12px', fontSize: '0.8rem' }}>Reject</button>
+                      <button onClick={() => updateStatus(vendor.id, 'ACTIVE')} className="btn btn-primary" style={{ padding: '6px 12px', fontSize: '0.8rem' }}>Approve</button>
+                      <button onClick={() => updateStatus(vendor.id, 'SUSPENDED')} className="btn btn-outline" style={{ padding: '6px 12px', fontSize: '0.8rem' }}>Reject</button>
                     </div>
                   )}
                 </td>

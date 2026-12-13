@@ -13,7 +13,7 @@ const Analytics = () => {
   const fetchSummary = async () => {
     try {
       const response = await api.get('/analytics/summary');
-      setStats(response.data);
+      setStats(response.data?.data ?? response.data);
     } catch (err) {
       console.warn('Backend API connection failed, using local mock Analytics.');
       setStats({

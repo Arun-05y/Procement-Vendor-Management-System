@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import api from '../services/api';
+import { useAuth } from '../context/AuthContext';
 import { Package, Calendar, Award, TrendingUp } from 'lucide-react';
 
 const RFQManagement = () => {
   const [rfqs, setRfqs] = useState([]);
   const [loading, setLoading] = useState(true);
+  const { user } = useAuth();
 
   useEffect(() => {
     fetchRfqs();
@@ -12,8 +14,13 @@ const RFQManagement = () => {
 
   const fetchRfqs = async () => {
     try {
-      const response = await api.get('/procurement/rfqs');
-      setRfqs(response.data);
+      const endpoint = user?.roles?.includes('ROLE_VENDOR') && !user?.roles?.includes('ROLE_ADMIN') && !user?.roles?.includes('ROLE_PROCUREMENT_MANAGER')
+        ? '/rfqs/vendor'
+        : '/rfqs';
+      const response = await api.get(endpoint);
+      const payload = response.data?.data ?? response.data;
+      const list = Array.isArray(payload) ? payload : (payload?.content || []);
+      setRfqs(list);
     } catch (err) {
       console.warn('Backend API connection failed, using local mock RFQs.');
       setRfqs([
@@ -44,12 +51,12 @@ const RFQManagement = () => {
                 color: rfq.status === 'OPEN' ? '#10b981' : '#f43f5e'
               }}>{rfq.status}</span>
             </div>
-            <h3 style={{ marginBottom: '15px' }}>{rfq.request?.title || 'RFQ for Request #' + rfq.request?.id}</h3>
+            <h3 style={{ marginBottom: '15px' }}>{rfq.title || rfq.purchaseRequestTitle || rfq.request?.title || 'RFQ #' + rfq.id}</h3>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text-dim)', fontSize: '0.85rem', marginBottom: '8px' }}>
               <Calendar size={16} /> Deadline: {rfq.deadline ? new Date(rfq.deadline).toLocaleDateString() : 'N/A'}
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text-dim)', fontSize: '0.85rem', marginBottom: '25px' }}>
-              <TrendingUp size={16} /> Invited Vendors: {rfq.invitedVendors?.length || 0}
+              <TrendingUp size={16} /> Invited Vendors: {rfq.invitedVendorIds?.length || rfq.invitedVendorNames?.length || rfq.invitedVendors?.length || 0}
             </div>
             
             <button className="btn btn-primary" style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>

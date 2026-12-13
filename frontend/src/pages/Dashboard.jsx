@@ -25,14 +25,30 @@ const Dashboard = () => {
   useEffect(() => {
     const loadDashboardData = async () => {
       try {
-        const [statsRes, requestsRes, vendorsRes] = await Promise.all([
+        const [statsRes, requestsRes, vendorsRes] = await Promise.allSettled([
           api.get('/analytics/summary'),
-          api.get('/procurement/requests'),
+          api.get('/purchase-requests'),
           api.get('/vendors')
         ]);
-        setStats(statsRes.data);
-        setRequests(requestsRes.data.slice(0, 5)); // show recent 5
-        setVendors(vendorsRes.data.slice(0, 3)); // show top 3
+
+        if (statsRes.status === 'rejected' && !statsRes.value && statsRes.reason?.code === 'ERR_NETWORK') {
+          throw statsRes.reason;
+        }
+
+        if (statsRes.status === 'fulfilled') {
+          const statsData = statsRes.value.data?.data ?? statsRes.value.data;
+          setStats(statsData);
+        }
+        if (requestsRes.status === 'fulfilled') {
+          const reqPayload = requestsRes.value.data?.data ?? requestsRes.value.data;
+          const reqList = Array.isArray(reqPayload) ? reqPayload : (reqPayload?.content || []);
+          setRequests(reqList.slice(0, 5));
+        }
+        if (vendorsRes.status === 'fulfilled') {
+          const vndPayload = vendorsRes.value.data?.data ?? vendorsRes.value.data;
+          const vndList = Array.isArray(vndPayload) ? vndPayload : (vndPayload?.content || []);
+          setVendors(vndList.slice(0, 3));
+        }
       } catch (err) {
         console.warn('Backend API connection failed, using local mock data fallback.');
         setStats({

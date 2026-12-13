@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import api from '../services/api';
+import { useAuth } from '../context/AuthContext';
 import { Truck, Package, MapPin, Calendar } from 'lucide-react';
 
 const DeliveryTracking = () => {
   const [deliveries, setDeliveries] = useState([]);
   const [loading, setLoading] = useState(true);
+  const { user } = useAuth();
 
   useEffect(() => {
     fetchDeliveries();
@@ -12,8 +14,13 @@ const DeliveryTracking = () => {
 
   const fetchDeliveries = async () => {
     try {
-      const response = await api.get('/deliveries');
-      setDeliveries(response.data);
+      const endpoint = user?.roles?.includes('ROLE_VENDOR') && !user?.roles?.includes('ROLE_ADMIN') && !user?.roles?.includes('ROLE_PROCUREMENT_MANAGER')
+        ? '/deliveries/vendor'
+        : '/deliveries';
+      const response = await api.get(endpoint);
+      const payload = response.data?.data ?? response.data;
+      const list = Array.isArray(payload) ? payload : (payload?.content || []);
+      setDeliveries(list);
     } catch (err) {
       console.warn('Backend API connection failed, using local mock Deliveries.');
       setDeliveries([
@@ -40,7 +47,7 @@ const DeliveryTracking = () => {
                   <Truck size={32} />
                 </div>
                 <div>
-                  <h3 style={{ marginBottom: '5px' }}>{delivery.purchaseOrder?.poNumber || 'PO-N/A'}</h3>
+                  <h3 style={{ marginBottom: '5px' }}>{delivery.poNumber || delivery.purchaseOrder?.poNumber || 'PO-N/A'}</h3>
                   <p style={{ color: 'var(--text-dim)', fontSize: '0.9rem' }}>Carrier: {delivery.carrier} | Tracking: {delivery.trackingNumber}</p>
                 </div>
               </div>
