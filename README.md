@@ -1,126 +1,76 @@
-# ProcurEA - Enterprise Procurement & Vendor Management System
+# ProcurEA – Enterprise Procurement & Vendor Management System
 
-A full-stack, enterprise-grade **Procurement & Vendor Management System** built with **Spring Boot 3, Java 17, and MySQL 8.0** on the backend and **React, Vite, and Lucide Icons** on the frontend. The application delivers end-to-end procurement lifecycle automation—from purchase requisitions, RFQs, vendor quotation comparisons, AI-driven bid recommendations, and purchase orders to delivery tracking, invoicing, payments, and PDF reporting.
+ProcurEA is a full-stack, enterprise-oriented web application designed to streamline and automate the complete procurement lifecycle. It provides a centralized platform for managing vendors, purchase requisitions, Request for Quotations (RFQs), vendor bidding, purchase orders, delivery tracking, invoicing, payments, and procurement analytics.
 
----
-
-## 📌 Features
-
-* **Vendor Management**: Onboarding, profile management, status verification, document uploads, and evaluation scorecards.
-* **Purchase Requisitions**: Multi-item purchase requests with multi-tier approval workflows.
-* **RFQ & Quotation Bidding**: Automated RFQ generation, vendor invitations, bid submission, and side-by-side comparison matrices.
-* **AI-Assisted Decision Making**: Smart weighted algorithmic vendor recommendations based on price, delivery lead time, and vendor ratings.
-* **Purchase Orders & Deliveries**: Automated PO issuance, shipment dispatch, tracking updates, and delivery confirmations.
-* **Invoicing & Payments**: Three-way matching verification, invoice settlement, and payment transaction logging.
-* **Analytics & PDF Reporting**: Real-time spending dashboards, cost trends, savings analytics, and downloadable OpenPDF reports.
-* **Security & Auditing**: Role-Based Access Control (Admin, Procurement Officer, Vendor, Employee), JWT authentication, and comprehensive audit trails.
-* **Resilient Frontend**: React/Vite UI with centralized Axios interceptors and offline failover simulation modes.
+The application is developed using **Java 17, Spring Boot 3.2.3, React 18, Vite, and MySQL 8.0**, with secure authentication, role-based access control, and Docker-based deployment.
 
 ---
 
-## 🛠️ Tech Stack
+## 🎯 Project Objective
 
-### Backend
-* **Language & Framework**: Java 17, Spring Boot 3.2.3
-* **Security**: Spring Security 6, JWT (JSON Web Tokens)
-* **Data Access**: Spring Data JPA, Hibernate, MySQL Connector/J
-* **Documentation & Reporting**: SpringDoc OpenAPI / Swagger 3, OpenPDF (LibrePDF)
-* **Build Tool**: Maven
+To design and develop a centralized procurement management platform that automates purchasing workflows, improves vendor selection, enhances transparency in procurement operations, and enables efficient tracking of procurement activities through an integrated web-based solution.
 
-### Frontend
-* **Core**: React 18, Vite
-* **UI Components & Icons**: Modern Glassmorphism CSS, Lucide React
-* **Routing & HTTP**: React Router DOM, Axios with JWT interceptor
+## 📌 Key Features
 
-### Infrastructure & Database
-* **Database**: MySQL 8.0
-* **Containerization**: Docker, Docker Compose
+- **Vendor Management:** Vendor onboarding, profile management, document uploads, verification, and performance evaluation.
+- **Purchase Requisitions:** Multi-item purchase requests with multi-level approval workflows.
+- **RFQ & Quotation Management:** RFQ generation, vendor invitations, quotation submissions, and side-by-side bid comparisons.
+- **AI-Assisted Vendor Recommendations:** Weighted algorithmic recommendations based on pricing, delivery time, and vendor ratings.
+- **Purchase Order Management:** Purchase order creation, issuance, and tracking.
+- **Delivery Tracking:** Shipment updates, delivery status monitoring, and confirmation.
+- **Invoicing & Payments:** Invoice verification, three-way matching, payment processing records, and transaction logging.
+- **Analytics & Reporting:** Procurement dashboards, spending analysis, cost trends, savings insights, and PDF report generation.
+- **Security & Auditing:** JWT authentication, role-based access control, and audit trails.
 
----
+## 🛠️ Technology Stack
 
-## 📂 Project Structure
+**Backend**
+- Java 17
+- Spring Boot 3.2.3
+- Spring Security 6
+- Spring Data JPA and Hibernate
+- MySQL Connector/J
+- JWT Authentication
+- Maven
+- SpringDoc OpenAPI / Swagger
 
-```text
-Procement-Vendor-Management-System/
-├── backend/
-│   ├── src/main/java/com/procurea/procurementsystem/
-│   │   ├── controller/      # REST Endpoints (14 Controllers)
-│   │   ├── dto/             # Data Transfer Objects
-│   │   ├── entity/          # JPA Domain Entities
-│   │   ├── exception/       # Global Exception Handlers
-│   │   ├── repository/      # Spring Data JPA Repositories
-│   │   ├── security/        # JWT & Web Security Config
-│   │   ├── service/         # Service Interfaces & Implementations
-│   │   └── util/            # PDF Exporter & Helpers
-│   ├── pom.xml              # Maven Dependencies
-│   └── Dockerfile
-├── frontend/
-│   ├── src/
-│   │   ├── components/      # Navbar, Sidebar, Modals
-│   │   ├── context/         # AuthContext
-│   │   ├── pages/           # Dashboard, RFQ, PO, Deliveries, Analytics, etc.
-│   │   └── services/        # Axios API Client with JWT Interceptors
-│   ├── package.json
-│   └── vite.config.js
-├── API_DOCUMENTATION.md     # Detailed REST API Reference
-├── docker-compose.yml       # Multi-container orchestration (MySQL + Backend)
-└── README.md
-```
+**Frontend**
+- React 18
+- Vite
+- JavaScript
+- HTML5 and CSS3
+- Lucide React
+- React Router DOM
+- Axios
 
----
+**Database & Deployment**
+- MySQL 8.0
+- Docker
+- Docker Compose
+- Ubuntu Linux
+- Amazon EC2
+- AWS Amplify
+- Amazon VPC and EC2 Security Groups
+- ngrok (temporary HTTPS tunneling)
 
-## 🚀 Getting Started
+## ☁️ Cloud Deployment
 
-### Prerequisites
-* Java 17+ (or Docker Desktop)
-* Node.js 18+ and npm
-* MySQL 8.0 (if running locally without Docker)
+The application uses a cloud-based deployment architecture:
 
-### Option 1: Quickstart with Docker Compose
+- **AWS Amplify:** Hosts and deploys the React frontend.
+- **Amazon EC2:** Hosts the Spring Boot backend on an Ubuntu Linux server.
+- **Docker Compose:** Runs the backend and MySQL database containers.
+- **MySQL 8.0:** Stores vendor, procurement, quotation, purchase order, and related application data.
+- **ngrok:** Provides temporary HTTPS connectivity to the backend API.
 
-```bash
-docker-compose up --build
-```
-* Backend starts at `http://localhost:8080/api`
-* MySQL database starts at port `3306`
+## 💡 Expected Outcome
 
-### Option 2: Running Locally
-
-#### 1. Start the Backend
-```bash
-cd backend
-mvn spring-boot:run
-```
-Configure your database credentials in `backend/src/main/resources/application.properties`:
-```properties
-spring.datasource.url=jdbc:mysql://localhost:3306/procurea?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true
-spring.datasource.username=root
-spring.datasource.password=password
-```
-
-#### 2. Start the Frontend
-```bash
-cd frontend
-npm install
-npm run dev
-```
-Access the application at [http://localhost:3000](http://localhost:3000).
-
----
-
-## 📖 API Documentation
-
-A comprehensive guide to all REST API endpoints (request/response schemas, parameters, and access permissions) is available in [API_DOCUMENTATION.md](API_DOCUMENTATION.md).
-
----
+The system aims to reduce manual procurement activities, simplify vendor evaluation, improve purchasing transparency, minimize workflow delays, and provide centralized visibility into procurement operations.
 
 ## 👨‍💻 Author
 
-**Arun Y**  
-* GitHub: [https://github.com/Arun-05y](https://github.com/Arun-05y)
+**Arun Y**
 
----
+GitHub: https://github.com/Arun-05y
 
-## 📄 License
-
-This project is developed for educational and enterprise learning purposes under the MIT License.
+**Project:** ProcurEA – Enterprise Procurement & Vendor Management System
